@@ -287,7 +287,7 @@ public sealed class ZadaniaLinq
                 DaneUczelni.Przedmioty,
                 grupa => grupa.Key,
                 przedmiot => przedmiot.Id,
-                (grupa, przedmiot) => $"Nazwa przedmiotu: {przedmiot.Nazwa} | Średnia ocena:  {grupa.Average(zapis => zapis.OcenaKoncowa!.Value):0.00}"
+                (grupa, przedmiot) => $"Nazwa przedmiotu: {przedmiot.Nazwa} | Średnia ocena:  {grupa.Average(zapis => zapis.OcenaKoncowa!.Value)}"
             );
     }
 
@@ -304,7 +304,14 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie15_ProwadzacyILiczbaPrzedmiotow()
     {
-        throw Niezaimplementowano(nameof(Zadanie15_ProwadzacyILiczbaPrzedmiotow));
+        return DaneUczelni.Prowadzacy
+            .GroupJoin(
+                DaneUczelni.Przedmioty,
+                prowadzacy => prowadzacy.Id,
+                przedmiot => przedmiot.ProwadzacyId,
+                (prowadzacy, przedmiot) =>
+                    $"{prowadzacy.Imie} {prowadzacy.Nazwisko} | Liczba przedmiotów: {przedmiot.Count()}"
+            );
     }
 
     /// <summary>
@@ -321,7 +328,16 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie16_NajwyzszaOcenaKazdegoStudenta()
     {
-        throw Niezaimplementowano(nameof(Zadanie16_NajwyzszaOcenaKazdegoStudenta));
+        return DaneUczelni.Zapisy
+            .Where(zapis => zapis.OcenaKoncowa != null)
+            .GroupBy(zapis => zapis.StudentId)
+            .Join(
+                DaneUczelni.Studenci,
+                grupa => grupa.Key,
+                student => student.Id,
+                (grupa, student) =>
+                    $"{student.Imie} {student.Nazwisko} | Najwyższa ocena końcowa: {grupa.Max(zapis => zapis.OcenaKoncowa!.Value)}"
+            );
     }
 
     /// <summary>

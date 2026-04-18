@@ -256,7 +256,14 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie13_GrupowanieZapisowWedlugPrzedmiotu()
     {
-        throw Niezaimplementowano(nameof(Zadanie13_GrupowanieZapisowWedlugPrzedmiotu));
+        return DaneUczelni.Zapisy
+            .GroupBy(zapis => zapis.PrzedmiotId)
+            .Join(
+                DaneUczelni.Przedmioty,
+                grupa => grupa.Key,
+                przedmiot => przedmiot.Id,
+                (grupa, przedmiot) => $"Nazwa przedmiotu: {przedmiot.Nazwa} | Liczba zapisów:  {grupa.Count()}"
+            );
     }
 
     /// <summary>
@@ -273,7 +280,15 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie14_SredniaOcenaNaPrzedmiot()
     {
-        throw Niezaimplementowano(nameof(Zadanie14_SredniaOcenaNaPrzedmiot));
+        return DaneUczelni.Zapisy
+            .Where(zapis => zapis.OcenaKoncowa != null)
+            .GroupBy(zapis => zapis.PrzedmiotId)
+            .Join(
+                DaneUczelni.Przedmioty,
+                grupa => grupa.Key,
+                przedmiot => przedmiot.Id,
+                (grupa, przedmiot) => $"Nazwa przedmiotu: {przedmiot.Nazwa} | Średnia ocena:  {grupa.Average(zapis => zapis.OcenaKoncowa!.Value):0.00}"
+            );
     }
 
     /// <summary>

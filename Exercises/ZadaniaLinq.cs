@@ -73,7 +73,10 @@ public sealed class ZadaniaLinq
             return ["Nie znaleziono przedmiotu z kategorii 'Analytics'"];
         }
 
-        return [$"{przedmiot.Nazwa} | start: {przedmiot.DataStartu:yyyy-MM-dd}"];
+        return new List<string>
+        {
+            $"{przedmiot.Nazwa} | start: {przedmiot.DataStartu:yyyy-MM-dd}"
+        };
     }
 
     /// <summary>
@@ -90,7 +93,12 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie05_CzyIstniejeNieaktywneZapisanie()
     {
-        throw Niezaimplementowano(nameof(Zadanie05_CzyIstniejeNieaktywneZapisanie));
+        var i = DaneUczelni.Zapisy
+            .Any(zapis => zapis.CzyAktywny == false);
+        return new List<string>
+        {
+            $"W danych istnieje nieaktywny zapis: {i}"
+        };
     }
 
     /// <summary>
@@ -105,7 +113,12 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie06_CzyWszyscyProwadzacyMajaKatedre()
     {
-        throw Niezaimplementowano(nameof(Zadanie06_CzyWszyscyProwadzacyMajaKatedre));
+        var k = DaneUczelni.Prowadzacy
+            .All(prowadzacy => !string.IsNullOrWhiteSpace(prowadzacy.Katedra) );
+        return new List<string>
+        {
+            $"Wszyscy prowadzący mają uzupełnioną nazwę katedry: {k}"
+        };
     }
 
     /// <summary>

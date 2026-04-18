@@ -355,7 +355,17 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem()
     {
-        throw Niezaimplementowano(nameof(Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem));
+        return DaneUczelni.Zapisy
+            .Where(zapis => zapis.CzyAktywny)
+            .GroupBy(zapis => zapis.StudentId)
+            .Where(grupa => grupa.Count() > 1)
+            .Join(
+                DaneUczelni.Studenci,
+                grupa => grupa.Key,
+                student => student.Id,
+                (grupa, student) =>
+                    $"{student.Imie} {student.Nazwisko} | Liczba aktywnych przedmiotów:  {grupa.Count()}"
+            );
     }
 
     /// <summary>
@@ -372,8 +382,19 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych()
     {
-        throw Niezaimplementowano(nameof(Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych));
-    }
+            return DaneUczelni.Przedmioty
+                .Where(przedmiot => przedmiot.DataStartu.Month == 4 && przedmiot.DataStartu.Year == 2026)
+                .Join(
+                    DaneUczelni.Zapisy,
+                    przedmiot => przedmiot.Id,
+                    zapis => zapis.PrzedmiotId,
+                    (przedmiot, zapis) => new { przedmiot.Nazwa, zapis.OcenaKoncowa }
+                )
+                .GroupBy(x => x.Nazwa)
+                .Where(grupa => grupa.All(x => x.OcenaKoncowa == null))
+                .Select(grupa => grupa.Key);
+        }
+    
 
     /// <summary>
     /// Wyzwanie:
@@ -389,9 +410,39 @@ public sealed class ZadaniaLinq
     /// GROUP BY pr.Imie, pr.Nazwisko;
     /// </summary>
     public IEnumerable<string> Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach()
-    {
-        throw Niezaimplementowano(nameof(Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach));
-    }
+        {
+            return DaneUczelni.Prowadzacy
+                .GroupJoin(
+                    DaneUczelni.Przedmioty,
+                    prowadzacy => prowadzacy.Id,
+                    przedmiot => przedmiot.ProwadzacyId,
+                    (prowadzacy, przedmioty) => new
+                    {
+                        Prowadzacy = prowadzacy,
+                        Przedmioty = przedmioty
+                    }
+                )
+                .Select(x => new
+                {
+                    x.Prowadzacy,
+                    Oceny = x.Przedmioty
+                        .Join(
+                            DaneUczelni.Zapisy.Where(zapis => zapis.OcenaKoncowa != null),
+                            przedmiot => przedmiot.Id,
+                            zapis => zapis.PrzedmiotId,
+                            (przedmiot, zapis) => zapis.OcenaKoncowa!.Value
+                        )
+                })
+                .Select(x =>
+                {
+                    var oceny = x.Oceny.ToList();
+                    var srednia = oceny.Any() ? oceny.Average() : 0;
+
+                    return $"{x.Prowadzacy.Imie} {x.Prowadzacy.Nazwisko} | Średnia ocen: {srednia}";
+                }
+                    );
+        }
+    
 
     /// <summary>
     /// Wyzwanie:
@@ -408,7 +459,21 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie04_MiastaILiczbaAktywnychZapisow()
     {
-        throw Niezaimplementowano(nameof(Wyzwanie04_MiastaILiczbaAktywnychZapisow));
+            var aktywneZapisyZMiastem = DaneUczelni.Studenci
+                .Join(
+                    DaneUczelni.Zapisy.Where(zapis => zapis.CzyAktywny),
+                    student => student.Id,
+                    zapis => zapis.StudentId,
+                    (student, zapis) => new
+                    {
+                        Miasto = student.Miasto
+                    });
+
+            return aktywneZapisyZMiastem
+                .GroupBy(x => x.Miasto)
+                .OrderByDescending(grupa => grupa.Count())
+                .Select(grupa => $"{grupa.Key} | Liczba aktywnych zapisów: {grupa.Count()}");
+        
     }
 
     private static NotImplementedException Niezaimplementowano(string nazwaMetody)

@@ -14,7 +14,12 @@ public sealed class ZadaniaLinq
     /// FROM Studenci
     /// WHERE Miasto = 'Warsaw';
     /// </summary>
-    public IEnumerable<string> Zadanie01_StudenciZWarszawy()
+    public IEnumerable<string> Zadanie01_StudenciZWarszawy(){
+        return DaneUczelni.Studenci
+            .Where(student => student.Miasto == "Warsaw")
+            .Select(student => $"{student.NumerIndeksu} | {student.Imie} {student.Nazwisko} | {student.Miasto}");
+    }
+
     
     /// <summary>
     /// Zadanie:
@@ -27,7 +32,8 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie02_AdresyEmailStudentow()
     {
-        throw Niezaimplementowano(nameof(Zadanie02_AdresyEmailStudentow));
+        return DaneUczelni.Studenci
+            .Select(student => student.Email);
     }
 
     /// <summary>
